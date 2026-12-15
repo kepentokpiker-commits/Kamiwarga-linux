@@ -1,0 +1,58 @@
+# Satu paket per baris. Tanpa desktop/display manager.
+# Init & sistem
+systemd
+systemd-sysv
+systemd-resolved
+systemd-timesyncd
+dbus
+dbus-user-session
+udev
+kmod
+polkitd
+ubuntu-keyring
+ubuntu-minimal
+apt-utils
+software-properties-common
+gnupg
+ca-certificates
+locales
+tzdata
+sudo
+# Jaringan
+netplan.io
+iproute2
+iputils-ping
+net-tools
+iptables
+nftables
+iw
+wpasupplicant
+curl
+wget
+openssh-server
+# Disk & filesystem
+e2fsprogs
+dosfstools
+parted
+util-linux
+mount
+rsync
+# Tools umum
+procps
+psmisc
+lsof
+strace
+htop
+tmux
+nano
+vim-tiny
+less
+bash-completion
+pciutils
+usbutils
+git
+python3
+zstd
+xz-utils
+zip
+unzip

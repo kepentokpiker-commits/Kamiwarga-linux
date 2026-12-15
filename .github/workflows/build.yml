@@ -1,0 +1,66 @@
+name: Build Ubuntu arm64 rootfs
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Rilis Ubuntu"
+        default: "noble"
+      username:
+        description: "Nama user"
+        default: "isbah"
+      make_img:
+        description: "Buat juga image ext4"
+        type: boolean
+        default: true
+      img_size:
+        description: "Ukuran image ext4"
+        default: "3G"
+      release:
+        description: "Publish ke GitHub Release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debootstrap qemu-user-static binfmt-support \
+            zstd e2fsprogs ubuntu-keyring
+
+      - name: Build rootfs
+        env:
+          SUITE: ${{ inputs.suite }}
+          ROOTFS_USER: ${{ inputs.username }}
+          ROOTFS_PASSWORD: ${{ secrets.ROOTFS_PASSWORD }}
+          MAKE_IMG: ${{ inputs.make_img && '1' || '0' }}
+          IMG_SIZE: ${{ inputs.img_size }}
+        run: sudo -E bash ./build-rootfs.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kamiwarga-rootfs
+          path: out/*
+          compression-level: 0
+
+      - name: Release
+        if: ${{ inputs.release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "rootfs-${{ github.run_number }}" out/* \
+            --title "Rootfs Ubuntu ${{ inputs.suite }} arm64 #${{ github.run_number }}" \
+            --notes "Rootfs Ubuntu arm64 + systemd, tanpa desktop. Lihat README."
